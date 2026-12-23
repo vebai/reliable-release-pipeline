@@ -7,7 +7,9 @@ The book teaches that a failed check is information, not an invitation to bypass
 ## “No such file or directory” when opening the project
 
 ```bash
+# Confirm the current working directory.
 pwd
+# List project files and folders.
 ls
 ```
 
@@ -18,6 +20,7 @@ ls
 First confirm you are using the extracted project folder and have inspected the scripts. The scripts should normally be executable after extraction. If permissions were lost when copying the files, restore executable permission to the project's own shell scripts:
 
 ```bash
+# Restore the execution permission on the supplied shell script(s).
 chmod +x scripts/*.sh
 ```
 
@@ -26,6 +29,7 @@ Then retry **the original command**. Do not make unrelated system files executab
 ## Python version or command error
 
 ```bash
+# Display the installed tool version.
 python3 --version
 ```
 
@@ -36,12 +40,14 @@ The offline check may print a test where `/health` returns **HTTP 500** followed
 ## Docker command exists, but Docker cannot connect
 
 ```bash
+# Check whether the Docker engine is running and reachable.
 docker info
 ```
 
 If it reports that the Docker daemon is unavailable, open **Docker Desktop** on macOS and let its engine start. On Linux, check your Docker installation, service and access following the official [Docker Engine instructions](https://docs.docker.com/engine/install/). Do not use `sudo` on some commands and omit it on others: mixing different Docker contexts may make images appear to be missing. Once the engine is reachable:
 
 ```bash
+# Check required tools and access to the local Docker engine.
 ./scripts/preflight.sh
 ```
 
@@ -49,15 +55,19 @@ Continue only after `Preflight PASS`.
 
 ## A local port (8081 or 8082) is already in use
 
-The staging container uses local port **8081**. The production **lab** uses local port **8082**. An error saying a port is allocated means another process or container already uses it. Inspect your Docker containers:
+The staging container uses local port **8081**. The production **lab** uses local port **8082**. An error saying a port is allocated means another process or container already uses it. Confirm the context is your local engine, then inspect your Docker containers:
 
 ```bash
+# Confirm the selected Docker context is your authorised local engine.
+docker context show
+# Inspect containers; confirm the lab names are not owned by another project.
 docker ps -a
 ```
 
 Look for containers called `rrp-staging` and `rrp-production`. If you want to stop **this project's disposable containers** and you have saved all required observations, run:
 
 ```bash
+# DESTRUCTIVE: remove only the two confirmed project-owned lab containers.
 ./scripts/cleanup-local.sh
 ```
 
@@ -70,21 +80,27 @@ Shell variables such as `IMAGE_V1` are **temporary**: they disappear when Termin
 **After verifying `good-v1` in staging, before promoting it to production:**
 
 ```bash
+# Load the actual saved image ID into a shell variable.
 IMAGE_V1="$(sed -n '1p' .lab/state/staging.verified)"
+# Display the saved image ID for comparison.
 printf '%s\n' "$IMAGE_V1"
 ```
 
 **After verifying `good-v1` in production, before promoting `candidate-v2`:**
 
 ```bash
+# Load the actual saved image ID into a shell variable.
 IMAGE_V1="$(sed -n '1p' .lab/state/production.verified)"
+# Display the saved image ID for comparison.
 printf '%s\n' "$IMAGE_V1"
 ```
 
 **After verifying `candidate-v2` in staging, before creating the controlled failure:**
 
 ```bash
+# Load the actual saved image ID into a shell variable.
 IMAGE_V2="$(sed -n '1p' .lab/state/staging.verified)"
+# Display the saved image ID for comparison.
 printf '%s\n' "$IMAGE_V2"
 ```
 
@@ -97,7 +113,9 @@ If a state file is missing or empty, the corresponding step has not produced ver
 First inspect the container and logs:
 
 ```bash
+# Inspect containers; confirm the lab names are not owned by another project.
 docker ps -a
+# Read runtime logs from the specified lab container.
 docker logs rrp-staging
 ```
 

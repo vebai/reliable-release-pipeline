@@ -13,19 +13,35 @@
 Open Terminal and enter:
 
 ```bash
+# Change to the project directory (adjust the path if needed).
 cd ~/Downloads/reliable-release-pipeline
+# Confirm the current working directory.
 pwd
+# List project files and folders.
 ls
 ```
 
 `cd` changes to the project folder; `pwd` confirms where you are; `ls` should include `README.md`, `app`, `docs` and `scripts`. If you extracted the ZIP elsewhere, replace the `cd` path with the real folder path. **Stay in this folder for the rest of the lab.**
 
 ```bash
+# Run offline tests, compilation and syntax checks.
 ./scripts/validate-repo.sh
+# Check required tools and access to the local Docker engine.
 ./scripts/preflight.sh
 ```
 
 The first command runs **twelve automated tests**, Python compilation and syntax checks (plus an optional YAML parse). A single test *intentionally* prints HTTP `500` and then `ok`; that is part of the test. The second command verifies that Docker is installed and that the running Docker engine can be reached.
+
+Before any deployment, confirm the Docker context is your authorised local engine and inspect existing lab container names:
+
+```bash
+# Display the current Docker context; stop if it is a remote/shared engine.
+docker context show
+# Inspect existing containers with the lab's name prefix.
+docker ps -a --filter name=rrp-
+```
+
+The promotion, rollback and cleanup scripts remove containers by their fixed names. If `rrp-staging` or `rrp-production` belongs to another project, stop. Do not use a broad Docker prune command.
 
 **Continue only if** the first command ends with `PASS - offline repository checks` and the second ends with `Preflight PASS`. If not, follow [Troubleshooting](troubleshooting.md) and investigate the failed step; do not skip it.
 
@@ -34,6 +50,7 @@ The first command runs **twelve automated tests**, Python compilation and syntax
 **What this proves:** The same source can be packaged as a concrete Docker image with an inspectable identity. This is a local Docker image ID, **not** yet a remotely published registry digest.
 
 ```bash
+# Build the specified candidate once and record its full local image ID.
 ./scripts/build-local.sh good-v1
 ```
 
@@ -52,7 +69,9 @@ The long value differs across builds and machines. **Never copy an image ID from
 Save the value for the next commands by typing:
 
 ```bash
+# Load the actual saved image ID into a shell variable.
 IMAGE_V1="$(sed -n '1p' .lab/state/last-built)"
+# Display the saved image ID for comparison.
 printf '%s\n' "$IMAGE_V1"
 ```
 
@@ -63,6 +82,7 @@ printf '%s\n' "$IMAGE_V1"
 **What this proves:** The deployment action is not the same as verification.
 
 ```bash
+# Start staging with the specified local image; not yet verified.
 ./scripts/promote-local.sh staging "$IMAGE_V1"
 ```
 
@@ -77,6 +97,7 @@ PROMOTED (not yet verified): environment=staging ...
 Now check it:
 
 ```bash
+# Check endpoints, version, environment and running image identity.
 ./scripts/verify-release.sh staging "$IMAGE_V1"
 ```
 
@@ -98,13 +119,16 @@ Optional: in your web browser, open `http://127.0.0.1:8081/health`, `http://127.
 **Where you are if you already completed staging:** Start here. You do **not** need to rebuild `good-v1` or repeat staging. In a new Terminal session, retrieve the verified staging image ID:
 
 ```bash
+# Load the actual saved image ID into a shell variable.
 IMAGE_V1="$(sed -n '1p' .lab/state/staging.verified)"
+# Display the saved image ID for comparison.
 printf '%s\n' "$IMAGE_V1"
 ```
 
 You should see the same complete local `sha256:...` ID you used at staging. The next command requires that staging has recorded a successful verification for **this exact image**.
 
 ```bash
+# Promote the staging-verified image after explicit acknowledgement.
 ./scripts/promote-local.sh production "$IMAGE_V1" --approve
 ```
 
@@ -113,6 +137,7 @@ You should see the same complete local `sha256:...` ID you used at staging. The 
 Now verify independently:
 
 ```bash
+# Check endpoints, version, environment and running image identity.
 ./scripts/verify-release.sh production "$IMAGE_V1"
 ```
 
@@ -132,15 +157,20 @@ Both **VERIFIED** lines must contain **the same entire image ID**. That is the l
 **What this proves:** A new candidate is a *different* image, but it must be promoted consistently within its own release. Before building, preserve the known-good ID from the first production release:
 
 ```bash
+# Load the actual saved image ID into a shell variable.
 IMAGE_V1="$(sed -n '1p' .lab/state/production.verified)"
+# Display the saved image ID for comparison.
 printf '%s\n' "$IMAGE_V1"
 ```
 
 Then build the next candidate **once**:
 
 ```bash
+# Build the specified candidate once and record its full local image ID.
 ./scripts/build-local.sh candidate-v2
+# Load the actual saved image ID into a shell variable.
 IMAGE_V2="$(sed -n '1p' .lab/state/last-built)"
+# Display the saved image ID for comparison.
 printf '%s\n' "$IMAGE_V2"
 ```
 
@@ -149,7 +179,9 @@ The file `last-built` now refers to **candidate-v2**; do not mistakenly use it t
 Staging must still be tested independently for candidate-v2:
 
 ```bash
+# Start staging with the specified local image; not yet verified.
 ./scripts/promote-local.sh staging "$IMAGE_V2"
+# Check endpoints, version, environment and running image identity.
 ./scripts/verify-release.sh staging "$IMAGE_V2"
 ```
 
@@ -160,12 +192,14 @@ Expected version: `candidate-v2`; `/health` and `/products` should pass. **Stop 
 The next command deliberately configures the production-lab container so that `/health` returns **HTTP 500**. This is *not* a new Docker build: it deploys the exact `candidate-v2` image that staging just verified, but with different runtime configuration. This demonstrates the book's warning that a matching artefact does not guarantee matching environment behaviour.
 
 ```bash
+# Deliberately start the candidate with an unhealthy production-lab setting.
 ./scripts/promote-local.sh production "$IMAGE_V2" --approve --simulate-broken
 ```
 
 Next, run the normal verification:
 
 ```bash
+# Check endpoints, version, environment and running image identity.
 ./scripts/verify-release.sh production "$IMAGE_V2"
 ```
 
@@ -178,6 +212,7 @@ The application did not change; the deployment's `SIMULATE_FAILURE=1` runtime se
 Inspect what the running container reported:
 
 ```bash
+# Read runtime logs from the specified lab container.
 docker logs rrp-production
 ```
 
@@ -190,6 +225,7 @@ docker logs rrp-production
 You can inspect the earlier image's availability using the saved shell variable from Step 4:
 
 ```bash
+# Confirm the recorded image still exists locally and check its immutable ID.
 docker image inspect "$IMAGE_V1" --format '{{.Id}}'
 ```
 
@@ -200,6 +236,7 @@ It must report that image ID. If it reports “No such image”, stop. **A real 
 Only after confirming Step 6, run:
 
 ```bash
+# Preserve failure logs and restore the previous verified compatible image.
 ./scripts/rollback-local.sh production --compatible
 ```
 
@@ -218,6 +255,7 @@ If you do **not** see `ROLLBACK VERIFIED`, recovery has not been proven. Stop an
 ## Step 8 — Produce and complete the Release Evidence Record
 
 ```bash
+# Generate a worksheet from actual local release evidence.
 python3 scripts/make-local-record.py
 ```
 
@@ -226,6 +264,7 @@ This creates a **local worksheet**, normally at `.lab/evidence/local-release-rec
 New runs also append to `.lab/evidence/events.jsonl` when you build, promote, verify (PASS or FAIL) and recover. The worksheet will include a **chronological timeline** that distinguishes failed `candidate-v2` from the restored `good-v1`. The event journal is ordinary local text, not a signed audit log. If you completed the exercise **before the event journal was installed**, your old log and final-state files remain valid observations, but the timeline for that earlier run cannot be reconstructed automatically. Record that history manually from your saved Terminal output.
 
 ```bash
+# Read the generated evidence worksheet.
 cat .lab/evidence/local-release-record.md
 ```
 
@@ -239,9 +278,10 @@ The worksheet can only fill fields that were actually observed in this local exe
 
 ## Step 9 — Stop and remove the lab containers
 
-After you have saved what you want from the Record, run:
+After saving the record, confirm the Docker context and inspect the two names again. Only proceed if they are your own lab containers. This command destroys the running lab containers (not the images or evidence):
 
 ```bash
+# DESTRUCTIVE: remove only the two confirmed project-owned lab containers.
 ./scripts/cleanup-local.sh
 ```
 

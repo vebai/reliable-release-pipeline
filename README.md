@@ -16,6 +16,8 @@ The main outcome is a **Release Evidence Record**: a written explanation of what
 
 **Kindle eBook:** [Amazon UK](https://www.amazon.co.uk/dp/B0H7PZNFZP) · [Amazon US](https://www.amazon.com/dp/B0H7PZNFZP) · [Amazon India](https://www.amazon.in/dp/B0H7PZNFZP)
 
+**Quick navigation:** [Start here](#start-here--choose-one-route) · [Chapter guides](#chapter-guides) · [Local lab](docs/local-lab.md) · [GitHub lab](docs/github-actions.md) · [Validation evidence](VALIDATION_REPORT.md) · [Cleanup](docs/local-lab.md#step-9--stop-and-remove-the-lab-containers)
+
 ## Start here — choose one route
 
 You **do not** need programming, cloud or CI/CD experience to read the documentation. The three routes are independent; choose the one that suits your starting point.
@@ -78,6 +80,21 @@ The local lab returns a complete `LOCAL_IMAGE_ID=sha256:...`. That proves both l
 
 The published book uses **AWS and Amazon ECR** as its running example. This small repository **does not create AWS services, ECR repositories, Terraform infrastructure or a persistent production deployment**. It also does not implement the book's 5% canary, full security gates, signing, live monitoring or real database migrations. See [Architecture](docs/architecture.md) and [AWS concept mapping](docs/aws-mapping.md). These omissions are explicit so that no one mistakes a teaching lab for production infrastructure.
 
+## Chapter guides
+
+Choose your current book chapter. These guides identify prerequisites, command location, expected evidence and safe stopping points. The detailed local lab remains the single canonical run sequence.
+
+| Chapter | Guide | Outcome |
+|---|---|---|
+| 1 | [Design the Release System](chapters/chapter-01-release-system/README.md) | Understand the six release questions and distinguish evidence from a decision. |
+| 2 | [Prove Every Change](chapters/chapter-02-prove-change/README.md) | Run tests and interpret a pass or failure before packaging. |
+| 3 | [Build Once and Identify What You Built](chapters/chapter-03-package-release/README.md) | Build a concrete image and save its identity. |
+| 4 | [Control Environments, Configuration, Identity, and Infrastructure](chapters/chapter-04-environment-controls/README.md) | Understand the boundary between image content, runtime settings and promotion authorisation. |
+| 5 | [Promote the Same Release Safely](chapters/chapter-05-promote-release/README.md) | Promote one image through staging and the production lab without rebuilding. |
+| 6 | [Recover from Failed Releases](chapters/chapter-06-recover-release/README.md) | Detect a controlled failure, preserve it and recover to the previous verified version. |
+| 7 | [Improve Flow Without Weakening Evidence](chapters/chapter-07-improve-flow/README.md) | Use observed failure to propose improvements without removing a gate. |
+| 8 | [Capstone: Design and Operate a Complete Release](chapters/chapter-08-capstone/README.md) | Complete a Release Evidence Record and distinguish observation from judgement. |
+
 ## Repository guide
 
 | File or folder | What it contains |
@@ -96,6 +113,7 @@ The published book uses **AWS and Amazon ECR** as its running example. This smal
 ## Safety, cost and housekeeping
 
 - The local exercise runs only on **your computer**, listening at `127.0.0.1:8081` (staging) and `127.0.0.1:8082` (production **lab**). Here, “production” is only the name of a second local container. No real users, production service or AWS account are involved.
+- Before any Docker operation, confirm `docker context show` targets your local engine and inspect `docker ps -a --filter name=rrp-`. The lab replaces/removes containers named `rrp-staging` and `rrp-production`; stop if either belongs to another project.
 - Docker may download a Python base image over the internet. The local lab does not provision chargeable cloud infrastructure. GitHub Actions and GHCR can have usage limits or charges; review your account before running cloud-hosted workflows.
 - `--approve` is a *learning acknowledgement*, not actual access control. `--compatible` is your explicit judgement that rollback is safe for this **stateless example**; it does not prove compatibility for a real database or service.
 - Keep generated logs and evidence in `.lab/`, which Git ignores. Keep credentials out of the repository.

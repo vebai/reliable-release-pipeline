@@ -31,14 +31,19 @@ This repository has three deliberately separate evidence levels:
 
 | Validation | Observed status | Supporting evidence / next action |
 | --- | --- | --- |
-| Offline compilation and tests | **PASS** | Nine Python unit tests; shell syntax; optional YAML parsing |
+| Offline compilation and tests | **PASS** | 12 Python unit tests (5 application, 7 evidence/journal); shell syntax; optional YAML parsing |
 | Mac preflight | **PASS** | Python 3.11.4, Docker server 20.10.11 |
 | First Docker image built | **PASS** | `good-v1`, local image ID `sha256:62c072e10504b4caac10d97e8ce99226dca4f7c797f3753009fac8dd856753b1` |
 | First staging promotion and verification | **PASS** | `/health` 200, `/version good-v1`, `/products` 200; verified same local ID |
-| First production-lab verification | **NOT YET OBSERVED** | Next: use `production` and verify the already-staged first image |
-| Controlled failure and safe rollback | **NOT YET OBSERVED** | Requires two verified candidates/history and deliberate failed check |
-| GitHub CI checks | **NOT YET OBSERVED** | Requires live GitHub repository and Actions execution |
+| First production-lab verification | **PASS (author-provided transcript)** | Same verified `good-v1` image ID and healthy endpoints |
+| Controlled failure and safe rollback | **PASS (author-provided transcript)** | Candidate verification failed; prior image restored and verified; failure log preserved |
+| Chronological journal | **PASS (synthetic offline test)** | Updated end-to-end Docker journal run not yet observed |
+| GitHub CI checks | **NOT YET OBSERVED** | Requires observed Actions execution |
 | GHCR registry-digest workflow | **NOT YET OBSERVED** | Requires manual workflow and real published digest |
 | AWS ECR/ECS/OIDC/Terraform | **NOT IMPLEMENTED** | Intentionally outside the scope of this repo |
 
-The image value shown above is a **local Docker image ID**, **not** an ECR/GHCR manifest digest. The staging and production names refer to disposable **local lab containers**. Update this log **only after observing real results** and preserve failure output as evidence.
+See the [validation record](../VALIDATION_REPORT.md) for detailed evidence and the limitations of the historical run. The image value shown above is a **local Docker image ID**, **not** an ECR/GHCR manifest digest. The staging and production names refer to disposable **local lab containers**. Update this log **only after observing real results** and preserve failure output as evidence.
+
+## Documentation refresh — 23 December 2026
+
+The offline repository suite passed again in Python 3.12.16, including 5 application tests, 7 evidence/journal tests, Bash syntax and YAML parsing (PyYAML 6.0.3). Relative documentation links and Bash command blocks were statically checked. The original Docker observations above remain historical evidence; Docker/GHCR and live AWS were not rerun during this documentation refresh.

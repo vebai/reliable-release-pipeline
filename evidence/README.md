@@ -20,7 +20,9 @@ If you are working from a downloadable ZIP, the `.lab/evidence/` directory **doe
 After running the local lab and saving your observations, enter:
 
 ```bash
+# Create the local evidence directory if it does not exist.
 mkdir -p .lab/evidence
+# Copy the blank worksheet without changing the tracked template.
 cp evidence/release-evidence-template.md .lab/evidence/my-release-evidence.md
 ```
 

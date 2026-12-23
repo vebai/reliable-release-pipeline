@@ -4,9 +4,18 @@ This guide is written for a reader who has **never run a CI/CD lab**. You need a
 
 ## 1. Understand what you downloaded
 
-The downloaded file, `reliable-release-pipeline.zip`, is a **ZIP archive** (a compressed folder). After you extract/unzip it, you should have a folder called `reliable-release-pipeline`. This is the **repository**: a normal folder containing the application, its tests, scripts, and instructions. It is not yet a public GitHub project.
+Open the [public companion repository](https://github.com/vebai/reliable-release-pipeline). Choose **Code → Download ZIP** if Git is unfamiliar, or clone it if Git is installed. After extracting the ZIP, the folder may be named `reliable-release-pipeline-main`; rename it to `reliable-release-pipeline` or use its actual name whenever a command contains the folder path.
 
-On a Mac, open **Finder → Downloads**, then double-click the ZIP. On Linux, extract it with your file manager or a ZIP utility. **Keep the extracted folder together:** moving only the scripts will break the relative file paths they use.
+Alternatively, in your workstation terminal, use Git:
+
+```bash
+# Clone the public examples into a new project folder.
+git clone https://github.com/vebai/reliable-release-pipeline.git
+# Open the repository root.
+cd reliable-release-pipeline
+```
+
+If using the ZIP route, on a Mac, open **Finder → Downloads**, then double-click the ZIP. On Linux, extract it with your file manager or a ZIP utility. **Keep the extracted folder together:** moving only the scripts will break the relative file paths they use.
 
 If you previously started the exercise in a folder with the same name, **continue in that existing folder**. Do not delete or overwrite its `.lab/` directory; it holds the results and identifiers created by earlier lab commands. You can replace the Markdown documentation separately when receiving an updated release.
 
@@ -22,16 +31,19 @@ The default Mac terminal shell may be `zsh` or `bash`; the scripts work with eit
 
 **Where to run:** your Mac/Linux terminal, not inside Docker or AWS.
 
-If the folder is in your Mac or Linux Downloads directory, type:
+If you cloned it and are already in the repository root, skip the next `cd`. If the folder is in your Mac or Linux Downloads directory, type:
 
 ```bash
+# Change to the project directory (adjust the path if needed).
 cd ~/Downloads/reliable-release-pipeline
 ```
 
 `cd` means **change directory** (open a folder from the terminal). The `~` means your home folder. You can check the result:
 
 ```bash
+# Confirm the current working directory.
 pwd
+# List project files and folders.
 ls
 ```
 
@@ -46,8 +58,11 @@ We have confirmed the scripts pass on a Mac with **Python 3.11.4**. The Docker i
 Type these commands, one at a time:
 
 ```bash
+# Display the installed tool version.
 python3 --version
+# Display the installed tool version.
 git --version
+# Display the installed tool version.
 docker --version
 ```
 
@@ -58,13 +73,16 @@ docker --version
 On Ubuntu or Debian Linux, Python and Git can usually be installed using:
 
 ```bash
+# Refresh the system package index.
 sudo apt update
+# Install the listed workstation packages.
 sudo apt install -y python3 git
 ```
 
 On Fedora or another system that uses `dnf`, use:
 
 ```bash
+# Install the listed workstation packages.
 sudo dnf install -y python3 git
 ```
 
@@ -75,6 +93,7 @@ For Docker on Linux, use the distribution-specific official instructions linked 
 Open Docker Desktop on your Mac and check that the engine has started. Then type:
 
 ```bash
+# Check required tools and access to the local Docker engine.
 ./scripts/preflight.sh
 ```
 
@@ -89,10 +108,11 @@ If you see “Docker daemon is not reachable” or “Cannot connect to the Dock
 ## 6. Run the checks before building anything
 
 ```bash
+# Run offline tests, compilation and syntax checks.
 ./scripts/validate-repo.sh
 ```
 
-This runs **five application tests**, **four Release Evidence Record tests**, Python compilation and shell syntax checks. If an optional YAML parser is installed, it also checks the workflow files as YAML. The tests may print `HTTP 500` because one test **deliberately checks that an unhealthy application is detected**. That individual test is successful when it reports `ok`.
+This runs **five application tests**, **seven Release Evidence Record and journal tests**, Python compilation and shell syntax checks. If an optional YAML parser is installed, it also checks the workflow files as YAML. The tests may print `HTTP 500` because one test **deliberately checks that an unhealthy application is detected**. That individual test is successful when it reports `ok`.
 
 Successful overall output ends with:
 
